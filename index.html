@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patlayıcı Ortamlarda Elektrik Tesisatlarının Güvenliği</title>
+    <style>
+        /* 2. GÖRSEL STİL KURALLARI */
+        :root {
+            --bg-color: #FDFBF7;
+            --text-color: #1A3626;
+            --accent-gold: #D4AF37;
+            --border-color: #1A3626;
+            
+            --font-heading: 'Georgia', serif;
+            --font-body: 'Arial', sans-serif;
+            --font-mono: 'Courier New', Courier, monospace;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--font-body);
+            scroll-behavior: smooth;
+            scroll-snap-type: y mandatory;
+            overflow-y: scroll;
+            height: 100vh;
+        }
+
+        section {
+            scroll-snap-align: start;
+            height: 100vh;
+            width: 100vw;
+            box-sizing: border-box;
+            padding: 80px 10vw;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        h1, h2, h3 {
+            font-family: var(--font-heading);
+            font-weight: normal;
+            margin: 0 0 20px 0;
+        }
+
+        h1 { font-size: 4rem; line-height: 1.1; }
+        h2 { font-size: 3rem; }
+        p, li { font-size: 1.25rem; line-height: 1.6; }
+
+        .mono { font-family: var(--font-mono); }
+
+        /* SUNUM ARAÇLARI */
+        #progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background-color: var(--accent-gold);
+            width: 0%;
+            z-index: 1000;
+            transition: width 0.3s ease;
+        }
+        
+        #counter {
+            position: fixed;
+            bottom: 20px;
+            right: 30px;
+            font-family: var(--font-mono);
+            font-size: 1rem;
+            color: var(--text-color);
+            z-index: 1000;
+        }
+
+        /* 3. İSKELET DÜZENLERİ */
+        .cover-subtitle { font-style: italic; font-size: 1.5rem; margin-bottom: 40px; }
+        .cover-meta { font-family: var(--font-mono); font-size: 1rem; text-transform: uppercase; border-top: 1px solid var(--border-color); padding-top: 20px; display: inline-block;}
+
+        .agenda-list { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .agenda-list li a { text-decoration: none; color: var(--text-color); border-bottom: 1px solid transparent; transition: border-color 0.2s; font-size: 1.5rem;}
+        .agenda-list li a:hover { border-bottom: 1px solid var(--accent-gold); color: var(--accent-gold); }
+
+        .big-statement { font-size: 4.5rem; font-family: var(--font-heading); text-align: center; margin: auto; line-height: 1.2;}
+
+        .grid-points { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+        .point-card { border-left: 4px solid var(--accent-gold); padding-left: 20px; }
+        .point-num { font-family: var(--font-mono); font-size: 2rem; color: var(--accent-gold); display: block; margin-bottom: 10px;}
+
+        .stats-row { display: flex; justify-content: space-between; align-items: center; text-align: center; }
+        .stat-item { flex: 1; border-right: 1px solid var(--border-color); padding: 0 20px; }
+        .stat-item:last-child { border-right: none; }
+        .stat-number { font-family: var(--font-mono); font-size: 5rem; color: var(--accent-gold); display: block; margin-bottom: 10px; }
+        .stat-label { font-size: 1rem; text-transform: uppercase; letter-spacing: 1px; }
+
+        .comparison { display: flex; height: 60vh; }
+        .comp-col { flex: 1; padding: 0 40px; display: flex; flex-direction: column; justify-content: center; }
+        .comp-col:first-child { border-right: 1px solid var(--border-color); text-align: right; }
+
+        .showcase-frame { border: 1px solid var(--border-color); height: 60vh; display: flex; align-items: center; justify-content: center; margin-bottom: 20px; background-color: rgba(26,54,38,0.03); overflow: hidden; position: relative;}
+        .showcase-caption { font-size: 1rem; font-family: var(--font-mono); text-align: center; }
+        
+        .showcase-frame img { width: 100%; height: 100%; object-fit: contain; position: relative; z-index: 2; }
+        .showcase-frame::before { content: '[ cizim.png dosyası bu HTML ile aynı klasörde olmalı ]'; position: absolute; font-family: var(--font-mono); color: var(--accent-gold); z-index: 1; text-align: center; padding: 20px;}
+
+        /* FOTOĞRAF SAYFALARI (Felaketler - Tam Ekran) */
+        .photo-slide {
+            padding: 0;
+            position: relative;
+            background-color: #000;
+        }
+        .photo-img {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            object-fit: cover;
+            z-index: 1;
+        }
+        .photo-caption-box {
+            position: absolute;
+            bottom: 80px;
+            left: 10vw;
+            background-color: var(--bg-color);
+            padding: 30px 40px;
+            border: 1px solid var(--border-color);
+            z-index: 2;
+            max-width: 600px;
+        }
+        .photo-caption-box h3 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: var(--text-color);
+        }
+        .photo-caption-box p {
+            margin: 0;
+            font-family: var(--font-mono);
+            font-size: 1.1rem;
+            color: var(--accent-gold);
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        /* YENİ: TEKNİK GÖRSEL SAYFALARI (Ölçekli ve Zikzak Grid) */
+        section.tech-slide {
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            gap: 50px;
+        }
+        section.tech-slide.reverse {
+            flex-direction: row-reverse;
+        }
+        .tech-img-box {
+            flex: 1.5;
+            height: 70vh;
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            background-color: var(--bg-color); 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .tech-img-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain; /* Görselin tamamı sığacak, kırpılmayacak */
+        }
+        .tech-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .tech-info h3 {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: var(--text-color);
+        }
+        .tech-info p {
+            font-family: var(--font-mono);
+            font-size: 1.2rem;
+            color: var(--accent-gold);
+            text-transform: uppercase;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        /* RİSK KONTROL TABLO SAYFASI */
+        .chart-slide {
+            padding: 80px 10vw;
+            background-color: var(--bg-color);
+        }
+        .chart-slide img {
+            width: 100%;
+            height: 70vh;
+            object-fit: contain;
+            border: 1px solid var(--border-color);
+            background-color: #fff;
+        }
+
+        .quote-box { border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); padding: 60px 0; text-align: center; }
+        .quote-text { font-family: var(--font-heading); font-size: 3rem; font-style: italic; margin-bottom: 20px; }
+        .quote-source { font-family: var(--font-mono); font-size: 1rem; text-transform: uppercase; }
+
+        .timeline { border-left: 2px solid var(--accent-gold); padding-left: 30px; margin-left: 20px; }
+        .timeline-item { position: relative; margin-bottom: 40px; }
+        .timeline-item::before { content: ''; position: absolute; left: -36px; top: 10px; width: 10px; height: 10px; background-color: var(--bg-color); border: 2px solid var(--accent-gold); border-radius: 0; }
+        .time-mark { font-family: var(--font-mono); color: var(--accent-gold); font-size: 1rem; display: block; margin-bottom: 5px; }
+
+        .chart-container { display: flex; align-items: flex-end; gap: 30px; height: 45vh; margin-top: 50px; border-bottom: 2px solid var(--border-color); padding-bottom: 0px; }
+        .bar-wrapper { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; position: relative;}
+        .bar { width: 100%; background-color: rgba(26,54,38,0.2); transition: height 0.5s ease; position: relative; border-top: 2px solid var(--text-color); border-left: 2px solid var(--text-color); border-right: 2px solid var(--text-color); }
+        .bar.highlight { background-color: var(--accent-gold); border-color: var(--accent-gold); }
+        .bar-value { position: absolute; top: -35px; width: 100%; text-align: center; font-family: var(--font-mono); font-size: 1.5rem; font-weight: bold; color: var(--text-color); }
+        .bar.highlight .bar-value { color: var(--accent-gold); }
+        .chart-label { font-family: var(--font-mono); font-size: 0.95rem; text-align: center; margin-top: 15px; height: 40px; }
+
+        .btn { display: inline-block; border: 1px solid var(--border-color); background: transparent; color: var(--text-color); padding: 15px 40px; font-size: 1.25rem; font-family: var(--font-mono); text-decoration: none; cursor: pointer; transition: all 0.2s; margin-top: 30px; }
+        .btn:hover { background: var(--text-color); color: var(--bg-color); }
+    </style>
+</head>
+<body>
+
+    <div id="progress-bar"></div>
+    <div id="counter">01 / 21</div>
+
+    <section id="sec-1">
+        <h1>PATLAYICI ORTAMLARDA ELEKTRİK TESİSATLARININ GÜVENLİĞİ VE TSE EN 60079 UYUMU</h1>
+        <p class="cover-subtitle">Murat YAPICI – Elektrik Mühendisi</p>
+        <div class="cover-meta">Hedef: EMO Üyeleri</div>
+    </section>
+
+    <section id="sec-2">
+        <h2>Gündem</h2>
+        <ul class="agenda-list">
+            <li><a href="#sec-3">01. Ana Fikir</a></li>
+            <li><a href="#sec-4">02. Vaka Analizleri</a></li>
+            <li><a href="#sec-7">03. Temel Çerçeve</a></li>
+            <li><a href="#sec-8">04. Güvenlik İstatistikleri</a></li>
+            <li><a href="#sec-9">05. Geleneksel vs EN 60079</a></li>
+            <li><a href="#sec-10">06. Örnek Saha Planı</a></li>
+            <li><a href="#sec-11">07. Sahadan Bir Söz</a></li>
+            <li><a href="#sec-12">08. Proje ve Onay Akışı</a></li>
+            <li><a href="#sec-13">09. Saha ve Ekipman Örnekleri</a></li>
+            <li><a href="#sec-17">10. Uygunsuzluk Dağılımı</a></li>
+            <li><a href="#sec-18">11. Kritik Saha Hataları I</a></li>
+            <li><a href="#sec-19">12. Kritik Saha Hataları II</a></li>
+            <li><a href="#sec-20">13. Risk Kontrolü</a></li>
+            <li><a href="#sec-21">14. Kapanış & Aksiyon</a></li>
+        </ul>
+    </section>
+
+    <section id="sec-3">
+        <div class="big-statement">
+            Risklere tedbir almak, gerçekleşmesinden sonraki olanlarla başetmekten daha kolaydır.
+        </div>
+    </section>
+
+    <!-- Felaket Fotoğrafları (Kasıtlı Olarak Tam Ekran - Etki Yaratmak İçin) -->
+    <section id="sec-4" class="photo-slide">
+        <img src="BUNCEFIELD-INGILTERE-2005.png" class="photo-img" alt="Buncefield">
+        <div class="photo-caption-box">
+            <h3>Buncefield / İngiltere</h3>
+            <p>2005 · Endüstriyel Felaket</p>
+        </div>
+    </section>
+
+    <section id="sec-5" class="photo-slide">
+        <img src="SEKERFABRIKASIABD-2008.png" class="photo-img" alt="Şeker Fabrikası">
+        <div class="photo-caption-box">
+            <h3>Şeker Fabrikası / ABD</h3>
+            <p>2008 · Toz Patlaması</p>
+        </div>
+    </section>
+
+    <section id="sec-6" class="photo-slide">
+        <img src="MAKARNAFABRIKASISAKARYA-2024.png" class="photo-img" alt="Makarna Fabrikası">
+        <div class="photo-caption-box">
+            <h3>Makarna Fabrikası / Sakarya</h3>
+            <p>2024 · Yerel Vaka</p>
+        </div>
+    </section>
+
+    <section id="sec-7">
+        <h2>Temel Çerçeve</h2>
+        <div class="grid-points">
+            <div class="point-card">
+                <span class="point-num">01</span>
+                <h3>Tehlikeli Saha Sınıflandırması</h3>
+                <p>Patlayıcı gaz veya toz bulutlarının oluşma sıklığına ve süresine göre zon (kuşak) haritalarının çıkarılması.</p>
+            </div>
+            <div class="point-card">
+                <span class="point-num">02</span>
+                <h3>Ekipman Seçimi</h3>
+                <p>Zon derecesine, doğru gerilim seviyesine ve sıcaklık sınıfına uygun, sertifikalı Ex-proof (Ex d, Ex e vb.) ekipman kullanımı.</p>
+            </div>
+            <div class="point-card">
+                <span class="point-num">03</span>
+                <h3>Muayeneler</h3>
+                <p>Kurulum sonrası Başlangıç Muayenesi ve tesis ömrü boyunca TS EN 60079-17'ye göre Periyodik Muayeneler.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="sec-8">
+        <h2>Güvenlik İstatistikleri (Örnek)</h2>
+        <br><br>
+        <div class="stats-row">
+            <div class="stat-item">
+                <span class="stat-number">28%</span>
+                <span class="stat-label">Yanlış Ekipman Seçimi Kaynaklı Hatalar</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">142</span>
+                <span class="stat-label">Kayıtlı Endüstriyel Yangın/Patlama (Yıllık)</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">65%</span>
+                <span class="stat-label">Önlenebilir Tasarım İhmalleri</span>
+            </div>
+        </div>
+    </section>
+
+    <section id="sec-9">
+        <div class="comparison">
+            <div class="comp-col">
+                <h2>Geleneksel Yaklaşım</h2>
+                <p>"Standart endüstriyel malzemeler kullanalım, iyi havalandırırız, maliyeti düşük tutalım."</p>
+                <p><strong>Sonuç:</strong> Görünmez riskler, standart dışı uygulamalar, yüksek kaza olasılığı.</p>
+            </div>
+            <div class="comp-col">
+                <h2>EN 60079 Yaklaşımı</h2>
+                <p>"Kaynağı yok edemiyorsan, ateşlemeyi izole et. Her zon için sertifikalı doğru koruma tipini seç."</p>
+                <p><strong>Sonuç:</strong> Yasal uyumluluk, yönetilebilir risk, sürdürülebilir tesis güvenliği.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="sec-10">
+        <h2>Örnek Tehlikeli Saha Planı</h2>
+        <div class="showcase-frame">
+            <img src="cizim.png" alt="Yerleşim Planı">
+        </div>
+        <div class="showcase-caption">Şekil 1: IECEx standartlarına uygun örnek zon haritası</div>
+    </section>
+
+    <section id="sec-11">
+        <div class="quote-box">
+            <div class="quote-text">"Güvenlik, kaza olmadığında boşa giden bir masraf gibi görünür; ta ki o kaza olana dek."</div>
+            <div class="quote-source">— Endüstriyel Güvenlik Raporu, 2025</div>
+        </div>
+    </section>
+
+    <section id="sec-12">
+        <h2>Proje ve Onay Akışı</h2>
+        <div class="timeline">
+            <div class="timeline-item">
+                <span class="time-mark">AŞAMA 01</span>
+                <h3>Saha Sınıflandırması & Projelendirme</h3>
+                <p>Tehlikeli bölgelerin (Zon 0, 1, 2) TS EN 60079-10-1 (Gaz) ve 10-2 (Toz) standartlarına göre tespiti. P&ID ve yerleşim planları üzerinden IECEx gerekliliklerinin hesaplanması.</p>
+            </div>
+            <div class="timeline-item">
+                <span class="time-mark">AŞAMA 02</span>
+                <h3>Ekipman Seçimi & Kurulum</h3>
+                <p>Zon sınıfına, doğru gerilim seviyelerine ve sıcaklık sınıfına uygun sertifikalı ekipmanların (Ex d, Ex e vb.) TS EN 60079-14 kapsamında teknik personellerce montajı.</p>
+            </div>
+            <div class="timeline-item">
+                <span class="time-mark">AŞAMA 03</span>
+                <h3>Başlangıç Muayenesi</h3>
+                <p>Tesis devreye alınmadan ve sisteme enerji verilmeden önce yapılan "Detaylı Muayene". Ekipmanların ve kablo rakorlarının sızdırmazlıklarının %100 kontrolü.</p>
+            </div>
+            <div class="timeline-item">
+                <span class="time-mark">AŞAMA 04</span>
+                <h3>Periyodik Muayeneler</h3>
+                <p>Tesisin ömrü boyunca TS EN 60079-17 standartlarına uygun olarak maksimum 3 yılda bir tekrarlanan, yasal zorunluluğa sahip periyodik denetimler.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- YENİ EKLENEN TEKNİK FOTOĞRAFLAR (Ölçekli ve Zikzak Düzen) -->
+    <section id="sec-13" class="tech-slide">
+        <div class="tech-img-box">
+            <img src="IEC60079-20-1.png" alt="IEC 60079-20-1">
+        </div>
+        <div class="tech-info">
+            <h3>TS EN 60079-20-1</h3>
+            <p>Gaz ve Buharların Karakteristikleri</p>
+        </div>
+    </section>
+
+    <section id="sec-14" class="tech-slide reverse">
+        <div class="tech-img-box">
+            <img src="EKIPMANSECIMI.png" alt="Ekipman Seçimi">
+        </div>
+        <div class="tech-info">
+            <h3>Eksiksiz Kurulum</h3>
+            <p>Tehlikeli Saha Sınıflandırmasına Uygun Ekipman</p>
+	    <p>TS EN IEC 60079-14'e Uygun Tesisat</p>
+        </div>
+    </section>
+
+    <section id="sec-15" class="tech-slide">
+        <div class="tech-img-box">
+            <img src="MUAYENELER.png" alt="Muayeneler">
+        </div>
+        <div class="tech-info">
+            <h3>Saha Denetimleri</h3>
+            <p>TS EN 60079-17 Periyodik Muayene</p>
+        </div>
+    </section>
+
+    <section id="sec-16" class="tech-slide reverse">
+        <div class="tech-img-box">
+            <img src="DOCUMENTATION.png" alt="Dokümantasyon">
+        </div>
+        <div class="tech-info">
+            <h3>PKD & Arşiv</h3>
+            <p>Patlamadan Korunma Dokümanı ve Kayıtlar</p>
+        </div>
+    </section>
+
+    <!-- ESKİ BÖLÜMLERİN DEVAMI -->
+    <section id="sec-17">
+        <h2>Uygunsuzluk Nedenleri Dağılımı</h2>
+        <p style="max-width: 80vw; margin-bottom: 0;">Sektörel muayene kuruluşlarının ve EMO gibi meslek odalarının saha istatistiklerine göre en sık karşılaşılan uygunsuzlukların dağılımı:</p>
+        <div class="chart-container">
+            <div class="bar-wrapper">
+                <div class="bar highlight" style="height: 35%;">
+                    <div class="bar-value">%35</div>
+                </div>
+                <span class="chart-label">Kablo & Rakor</span>
+            </div>
+            <div class="bar-wrapper">
+                <div class="bar" style="height: 25%;">
+                    <div class="bar-value">%25</div>
+                </div>
+                <span class="chart-label">Topraklama</span>
+            </div>
+            <div class="bar-wrapper">
+                <div class="bar" style="height: 20%;">
+                    <div class="bar-value">%20</div>
+                </div>
+                <span class="chart-label">Mekanik Hasar</span>
+            </div>
+            <div class="bar-wrapper">
+                <div class="bar" style="height: 15%;">
+                    <div class="bar-value">%15</div>
+                </div>
+                <span class="chart-label">Ekipman/Zon</span>
+            </div>
+            <div class="bar-wrapper">
+                <div class="bar" style="height: 10%;">
+                    <div class="bar-value">%10</div>
+                </div>
+                <span class="chart-label">Dokümantasyon</span>
+            </div>
+        </div>
+    </section>
+
+    <section id="sec-18">
+        <h2>Saha Kontrolleri: En Kritik 2 Uygunsuzluk</h2>
+        <div class="comparison" style="height: auto; margin-top: 40px; align-items: flex-start;">
+            <div class="comp-col" style="text-align: left; justify-content: flex-start;">
+                <span class="point-num" style="font-size: 1.5rem; margin-bottom: 5px;">01</span>
+                <h3>Kablo Girişleri ve Rakor Hataları (%30 - %35)</h3>
+                <p style="font-size: 1.1rem;">Ekipman ex-proof olsa bile yanlış montaj korumayı tamamen devre dışı bırakmaktadır.</p>
+                <ul style="font-size: 1rem; padding-left: 20px;">
+                    <li style="margin-bottom:10px;"><strong>Yanlış Rakor Seçimi:</strong> Ex-d (Alev sızdırmaz) armatür veya buatlara plastik ya da standart endüstriyel rakor takılması.</li>
+                    <li style="margin-bottom:10px;"><strong>Boşta Kalan Girişler:</strong> Kullanılmayan deliklerin sertifikalı ex-proof kör tapalarla kapatılmaması.</li>
+                    <li><strong>Zırhlı Kablo Montajı:</strong> Kablo zırhının rakor içinde doğru şekilde sonlandırılmaması ve topraklanmaması.</li>
+                </ul>
+            </div>
+            <div class="comp-col" style="text-align: left; justify-content: flex-start;">
+                <span class="point-num" style="font-size: 1.5rem; margin-bottom: 5px;">02</span>
+                <h3>Topraklama ve Eşpotansiyel Eksiklikleri (%20 - %25)</h3>
+                <p style="font-size: 1.1rem;">Statik elektrik ve elektriksel hatalardan kaynaklanan kıvılcımları önlemek için gereken altyapı eksiklikleridir.</p>
+                <ul style="font-size: 1rem; padding-left: 20px;">
+                    <li style="margin-bottom:10px;"><strong>Gövde Topraklaması:</strong> Ex-proof motor, buat ve hatların dış gövde topraklamalarının bağlanmaması.</li>
+                    <li style="margin-bottom:10px;"><strong>Eşpotansiyel Kusurları:</strong> Boru hatlarındaki flanşlar arasında esnek topraklama şeritlerinin olmaması.</li>
+                    <li><strong>Yüksek Direnç:</strong> Ölçülen topraklama değerlerinin standart sınırların üzerinde çıkması.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section id="sec-19">
+        <h2>Saha Kontrolleri: Diğer Yaygın İhlaller</h2>
+        <div class="grid-points" style="gap: 30px; margin-top: 40px;">
+            <div class="point-card">
+                <span class="point-num" style="font-size: 1.5rem; margin-bottom: 5px;">03</span>
+                <h3 style="font-size: 1.5rem;">Mekanik Deformasyonlar (%15 - %20)</h3>
+                <ul style="font-size: 1rem; padding-left: 15px;">
+                    <li style="margin-bottom:10px;"><strong>Eksik Vidalar:</strong> Ex-d kapak cıvatalarının eksikliği (alev yolunun görevini engeller).</li>
+                    <li style="margin-bottom:10px;"><strong>Alev Yolu Hasarları:</strong> Metal yüzeylerin boyanması, çizilmesi veya paslanması.</li>
+                    <li><strong>IP Koruma Kayıpları:</strong> Contaların sertleşmesi, yırtılması veya kaybolması.</li>
+                </ul>
+            </div>
+            <div class="point-card">
+                <span class="point-num" style="font-size: 1.5rem; margin-bottom: 5px;">04</span>
+                <h3 style="font-size: 1.5rem;">Yanlış Ekipman & Zon (%10 - %15)</h3>
+                <ul style="font-size: 1rem; padding-left: 15px;">
+                    <li style="margin-bottom:10px;"><strong>Zon Uyuşmazlığı:</strong> Zon 1 bölgede Zon 2'ye uygun (3G) ekipman kullanımı.</li>
+                    <li style="margin-bottom:10px;"><strong>Gaz/Toz Grubu:</strong> IIC ortama IIA veya IIB cihaz montajı.</li>
+                    <li><strong>Sıcaklık Sınıfı:</strong> Ortam gazına uymayan yüksek yüzey sıcaklıklı armatür seçimi.</li>
+                </ul>
+            </div>
+            <div class="point-card">
+                <span class="point-num" style="font-size: 1.5rem; margin-bottom: 5px;">05</span>
+                <h3 style="font-size: 1.5rem;">Etiket & Dokümantasyon (%10)</h3>
+                <ul style="font-size: 1rem; padding-left: 15px;">
+                    <li style="margin-bottom:10px;"><strong>Okunamayan Etiket:</strong> Aşınma nedeniyle ATEX kodlarının görünmez olması.</li>
+                    <li style="margin-bottom:10px;"><strong>Geçersiz Sertifika:</strong> Modifikasyon kaynaklı sertifika iptali.</li>
+                    <li><strong>Yanlış Modifikasyon:</strong> Ex-proof hatlardan standart seyyar kablo çekilmesi.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section id="sec-20" class="chart-slide">
+        <h2 style="margin-bottom: 30px;">Muayene yapmazsak</h2>
+        <img src="MUAYENELERYAPILMAZSA.png" alt="Risk Kontrolü">
+    </section>
+
+    <section id="sec-21" style="align-items: flex-start;">
+        <h1 style="margin-bottom: 20px;">Tesisiniz Ne Kadar Güvende?</h1>
+        <p style="margin-bottom: 60px;">Eksiklikleri tespit etmek ve standartlara uyum sağlamak için ilk adımı bugün atın.</p>
+        
+        <a href="#" class="btn" style="display: block; width: 100%; text-align: left; padding: 20px 30px; margin-top: 0; box-sizing: border-box; background: transparent; border: 1px solid var(--border-color);">Ex-Proof Eğitimlerine Kaydol</a>
+        
+        <p class="mono" style="font-size: 0.8rem; margin-top: 40px; color: var(--border-color);">Murat YAPICI · İletişim: [murat.yapici@ex-muhendislik.com]</p>
+    </section>
+
+    <script>
+        const sections = document.querySelectorAll('section');
+        const progressBar = document.getElementById('progress-bar');
+        const counter = document.getElementById('counter');
+        const totalSections = sections.length;
+
+        let currentSectionIndex = 0;
+
+        function scrollToSection(index) {
+            if (index >= 0 && index < totalSections) {
+                sections[index].scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowDown' || e.key === ' ' || e.key === 'PageDown') {
+                e.preventDefault();
+                scrollToSection(currentSectionIndex + 1);
+            } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+                e.preventDefault();
+                scrollToSection(currentSectionIndex - 1);
+            } else if (e.key === 'Home') {
+                e.preventDefault();
+                scrollToSection(0);
+            } else if (e.key === 'End') {
+                e.preventDefault();
+                scrollToSection(totalSections - 1);
+            }
+        });
+
+        window.addEventListener('scroll', () => {
+            let scrollY = window.scrollY;
+            let windowHeight = window.innerHeight;
+            
+            currentSectionIndex = Math.round(scrollY / windowHeight);
+            
+            let displayNum = (currentSectionIndex + 1).toString().padStart(2, '0');
+            counter.innerText = `${displayNum} / ${totalSections}`;
+
+            let progressPercentage = ((currentSectionIndex) / (totalSections - 1)) * 100;
+            progressBar.style.width = progressPercentage + '%';
+        });
+    </script>
+</body>
+</html>
